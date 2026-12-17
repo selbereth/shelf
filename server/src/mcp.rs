@@ -300,7 +300,7 @@ pub fn user_tool_defs() -> Value {
         ),
         tool(
             "write",
-            "Write a whole note. Without append, content REPLACES the note (no merge). With append=true, content is added to the end and the note is created if it is missing. Pass expected_checksum (from read) to refuse the write if the note changed (conflict). Needs a readwrite grant; read-only tokens get forbidden. Content is stored exactly as given.",
+            "Write a whole note. Without append, content REPLACES the note (no merge). With append=true, content is added to the end, on a new line (a newline is inserted first if the note does not end with one), and the note is created if it is missing. Pass expected_checksum (from read) to refuse the write if the note changed (conflict). Needs a readwrite grant; read-only tokens get forbidden. Otherwise content is stored exactly as given.",
             json!({
                 "path": prop(path),
                 "content": prop("Text to write or append."),

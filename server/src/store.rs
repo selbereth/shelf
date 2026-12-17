@@ -1183,6 +1183,11 @@ impl Store {
         let created = !exists;
         let old_len = if exists { abs.metadata().map(|m| m.len()).unwrap_or(0) } else { 0 };
         let mut bytes = if append { existing.unwrap_or_default() } else { Vec::new() };
+        // An append starts on its own line, or a log entry would run into the one before it.
+        let own_line = content.is_empty() || content.starts_with('\n') || content.starts_with("\r\n");
+        if !own_line && !bytes.is_empty() && !bytes.ends_with(b"\n") {
+            bytes.push(b'\n');
+        }
         bytes.extend_from_slice(content.as_bytes());
         if bytes.len() > self.limits().max_note_bytes {
             return Err(too_large(self.limits().max_note_bytes, &rel));

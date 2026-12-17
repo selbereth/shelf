@@ -183,6 +183,33 @@ fn append_creates_missing_note_then_appends() {
     assert_eq!(read_raw(&dir, "projects/deep/er/n.md"), "n");
 }
 
+#[test]
+fn append_starts_on_a_new_line() {
+    let dir = setup("append_newline");
+    let (store, cfg) = open(&dir);
+    let alice = token(&cfg, "alice-rw");
+    let path = "projects/log.md";
+
+    // No trailing newline on the note: one is inserted, and the checksum covers it.
+    store.write(alice, path, "- one", false, None).unwrap();
+    let a = store.write(alice, path, "- two", true, None).unwrap();
+    assert_eq!(read_raw(&dir, path), "- one\n- two");
+    assert_eq!(a.checksum, sha256_hex(b"- one\n- two"));
+
+    // Nothing is added when the note or the appended text already has the newline.
+    store.write(alice, path, "\n- three\n", true, None).unwrap();
+    store.write(alice, path, "- four", true, None).unwrap();
+    assert_eq!(read_raw(&dir, path), "- one\n- two\n- three\n- four");
+    store.write(alice, path, "\r\n- five", true, None).unwrap();
+    store.write(alice, path, "", true, None).unwrap();
+    assert_eq!(read_raw(&dir, path), "- one\n- two\n- three\n- four\r\n- five");
+
+    // An empty note does not start with a blank line.
+    store.write(alice, path, "", false, None).unwrap();
+    store.write(alice, path, "first", true, None).unwrap();
+    assert_eq!(read_raw(&dir, path), "first");
+}
+
 // --- scoped search and listing -----------------------------------------------
 
 #[test]
